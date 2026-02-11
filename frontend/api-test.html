@@ -1,0 +1,71 @@
+<!-- API Test Page for debugging -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .test { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        pre { background: #f5f5f5; padding: 10px; overflow-x: auto; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Backend API Test</h1>
+    <button onclick="testAPIs()">Test All APIs</button>
+    <div id="results"></div>
+
+    <script>
+        const BASE_URL = 'http://localhost/sistemantrian/backend/public/api';
+        const TOKEN = localStorage.getItem('token'); // Pastikan sudah login
+
+        async function testAPIs() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<p>Testing...</p>';
+
+            const endpoints = [
+                '/counters',
+                '/services',
+                '/queues',
+                '/users',
+                '/tenants'
+            ];
+
+            let html = '';
+            for (const endpoint of endpoints) {
+                try {
+                    const res = await fetch(`${BASE_URL}${endpoint}`, {
+                        headers: {
+                            'Authorization': `Bearer ${TOKEN}`,
+                            'Accept': 'application/json'
+                        }
+                    });
+                    const data = await res.json();
+                    
+                    html += `<div class="test">
+                        <h3>${endpoint}</h3>
+                        <span class="success">✓ Status: ${res.status}</span>
+                        <pre>${JSON.stringify(data, null, 2).substring(0, 500)}...</pre>
+                    </div>`;
+                } catch (err) {
+                    html += `<div class="test">
+                        <h3>${endpoint}</h3>
+                        <span class="error">✗ Error: ${err.message}</span>
+                    </div>`;
+                }
+            }
+            
+            results.innerHTML = html;
+        }
+
+        // Auto test on page load
+        if (TOKEN) {
+            testAPIs();
+        } else {
+            document.getElementById('results').innerHTML = 
+                '<p class="error">⚠️ Belum login! Buka http://localhost:8081, login dulu, kemudian refresh halaman ini.</p>';
+        }
+    </script>
+</body>
+</html>
